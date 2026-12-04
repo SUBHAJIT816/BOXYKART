@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="box">
+  <h2>Admin Panel - Add New Product</h2>
+  <form method="post" enctype="multipart/form-data" class="grid-2" style="gap:10px;">
+    <input type="hidden" name="action" value="add_product" />
+    <input type="text" name="name" placeholder="Product Name" required />
+    <input type="text" name="brand" placeholder="Brand" required />
+    <select name="category">
+      <option value="Electronics">Electronics</option>
+      <option value="Mobiles">Mobiles</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Home Appliances">Home Appliances</option>
+    </select>
+    <input type="number" step="0.01" name="price" placeholder="Selling Price" required />
+    <input type="number" step="0.01" name="mrp" placeholder="MRP" required />
+    <input type="number" name="stock" placeholder="Stock Quantity" required />
+    <input type="number" step="0.1" min="1" max="5" name="rating" placeholder="Initial Rating (e.g. 4.3)" />
+
+    <div style="border:1px solid #cbd5e1; padding:8px; background:#f8fafc;">
+      <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">
+        Upload Product Image (PNG, JPG, WEBP, GIF)
+      </label>
+      <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.gif" />
+    </div>
+
+    <input type="text" name="image_url" placeholder="Or fallback Image URL (optional)" />
+    <input type="text" name="specs" placeholder="Key Specs" required />
+    <input type="text" name="description" placeholder="Short Description" required style="grid-column:1 / -1;" />
+    <button class="btn btn-primary" type="submit" style="grid-column:1 / -1; width:fit-content;">Add Product</button>
+  </form>
+</div>
+
+<div class="box">
+  <h2>Manage Products &amp; Stock</h2>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Update / Delete</th></tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+        <tr>
+          <td>{{ p['id'] }}</td>
+          <td>{{ p['name'] }}</td>
+          <td>{{ p['category'] }}</td>
+          <td>
+            <form method="post" style="display:flex; gap:4px; align-items:center;">
+              <input type="hidden" name="action" value="update_product" />
+              <input type="hidden" name="product_id" value="{{ p['id'] }}" />
+              <input type="number" step="0.01" name="price" value="{{ p['price'] }}" style="width:85px;" />
+              <input type="number" name="stock" value="{{ p['stock'] }}" style="width:65px;" />
+              <button class="btn" type="submit">Save</button>
+            </form>
+          </td>
+          <td>{{ p['stock'] }}</td>
+          <td>
+            <form method="post">
+              <input type="hidden" name="action" value="delete_product" />
+              <input type="hidden" name="product_id" value="{{ p['id'] }}" />
+              <button class="btn btn-danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="box">
+  <h2>Manage Orders &amp; Status</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Mobile</th>
+        <th>Delivery Address</th>
+        <th>Total</th>
+        <th>Payment</th>
+        <th>Status</th>
+        <th>Update</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+        <tr>
+          <td>{{ o['order_code'] }}</td>
+          <td>{{ o['customer_name'] }}</td>
+          <td>{{ o['customer_phone'] or o['user_phone'] or '-' }}</td>
+          <td>{{ o['delivery_address'] }}</td>
+          <td>₹{{ "%.2f"|format(o['total_amount']) }}</td>
+          <td>{{ o['payment_method'] }}</td>
+          <td><span class="badge">{{ o['status'] }}</span></td>
+          <td>
+            <form method="post" style="display:flex; gap:4px;">
+              <input type="hidden" name="action" value="update_order_status" />
+              <input type="hidden" name="order_id" value="{{ o['id'] }}" />
+              <select name="status">
+                {% for st in ["Ordered", "Shipped", "Out for Delivery", "Delivered"] %}
+                  <option value="{{ st }}" {% if o['status'] == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-primary" type="submit">Update</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="8">No orders found yet.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="box">
+  <h2>Registered Customers ({{ customers|length }})</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Mobile</th>
+        <th>Address</th>
+        <th>Landmark</th>
+        <th>Pin Code</th>
+        <th>Role</th>
+        <th>Orders</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in customers %}
+        <tr>
+          <td>{{ c['id'] }}</td>
+          <td>{{ c['name'] }}</td>
+          <td>{{ c['email'] }}</td>
+          <td>{{ c['phone'] or '-' }}</td>
+          <td>{{ c['address'] or '-' }}</td>
+          <td>{{ c['landmark'] or '-' }}</td>
+          <td>{{ c['pincode'] or '-' }}</td>
+          <td><span class="badge">{{ c['role'] }}</span></td>
+          <td><strong>{{ c['total_orders'] }}</strong></td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="9">No registered users found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

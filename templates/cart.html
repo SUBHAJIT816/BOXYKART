@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart{% endblock %}
+{% block content %}
+<div class="box">
+  <h2>Shopping Cart</h2>
+  {% if items %}
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td>{{ it.product['name'] }}</td>
+            <td>₹{{ "%.2f"|format(it.product['price']) }}</td>
+            <td>
+              <form action="{{ url_for('update_cart', pid=it.product['id']) }}" method="post" style="display:flex; gap:4px;">
+                <input type="number" name="qty" value="{{ it.quantity }}" min="0" max="{{ it.product['stock'] }}" style="width:65px;" />
+                <button class="btn" type="submit">Update</button>
+              </form>
+            </td>
+            <td>₹{{ "%.2f"|format(it.line_total) }}</td>
+            <td>
+              <form action="{{ url_for('remove_from_cart', pid=it.product['id']) }}" method="post">
+                <button class="btn btn-danger" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="box" style="margin-top:14px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+      <strong>Grand Total: ₹{{ "%.2f"|format(subtotal) }}</strong>
+      <a class="btn btn-primary" href="{{ url_for('checkout') }}">Proceed to Checkout</a>
+    </div>
+  {% else %}
+    <p>Cart khali ache. <a href="{{ url_for('index') }}">Shopping shuru korun</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

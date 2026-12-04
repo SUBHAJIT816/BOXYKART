@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Wishlist{% endblock %}
+{% block content %}
+<div class="box">
+  <h2>Saved Wishlist</h2>
+  <div class="grid-4">
+    {% for p in products %}
+      <div class="box" style="margin:0;">
+        <img src="{{ p['image_url'] }}" alt="{{ p['name'] }}" style="width:100%; height:130px; object-fit:cover; border:1px solid #cbd5e1;" />
+        <h4 style="margin:8px 0 4px;">{{ p['name'] }}</h4>
+        <div style="margin-bottom:8px;"><strong>₹{{ "%.2f"|format(p['price']) }}</strong></div>
+        <div style="display:flex; gap:6px;">
+          <form action="{{ url_for('add_to_cart', pid=p['id']) }}" method="post">
+            <button class="btn btn-primary" type="submit">Move to Cart</button>
+          </form>
+          <form action="{{ url_for('toggle_wishlist', pid=p['id']) }}" method="post">
+            <button class="btn btn-danger" type="submit">Remove</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p>Wishlist khali ache.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

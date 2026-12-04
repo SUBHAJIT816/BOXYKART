@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="box">
+  <h2>Checkout</h2>
+  <div class="grid-2">
+    <div>
+      <h3>Customer &amp; Delivery Details</h3>
+      <form method="post" style="display:flex; flex-direction:column; gap:10px;">
+        <label style="font-size:12px; font-weight:bold;">Customer Name (Auto-filled)</label>
+        <input type="text" value="{{ user['name'] }}" readonly style="background:#f1f5f9;" />
+
+        <label style="font-size:12px; font-weight:bold;">Mobile Number (Locked - Cannot be changed)</label>
+        <input type="text" value="{{ user['phone'] }}" readonly style="background:#f1f5f9;" />
+
+        <label style="font-size:12px; font-weight:bold;">Email Address (Locked - Cannot be changed)</label>
+        <input type="email" value="{{ user['email'] }}" readonly style="background:#f1f5f9;" />
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:4px 0;" />
+
+        <label style="font-size:12px; font-weight:bold;">Delivery Address (Editable)</label>
+        <textarea name="address" rows="2" required>{{ form_address }}</textarea>
+
+        <label style="font-size:12px; font-weight:bold;">Landmark (Editable)</label>
+        <input type="text" name="landmark" value="{{ form_landmark }}" placeholder="Nearby Landmark" />
+
+        <label style="font-size:12px; font-weight:bold;">Pin Code (Editable)</label>
+        <input type="text" name="pincode" maxlength="6" pattern="[0-9]{6}" value="{{ form_pincode }}" required />
+
+        <label style="font-size:12px; font-weight:bold;">Payment Method</label>
+        <select name="payment_method">
+          <option value="COD">Cash on Delivery (COD)</option>
+          <option value="UPI">UPI (Instant)</option>
+          <option value="Card">Debit / Credit Card</option>
+        </select>
+
+        <button class="btn btn-primary" type="submit">Place Order</button>
+      </form>
+    </div>
+
+    <div>
+      <h3>Order Summary</h3>
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Qty</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          {% for it in items %}
+            <tr>
+              <td>{{ it.product['name'] }}</td>
+              <td>{{ it.quantity }}</td>
+              <td>₹{{ "%.2f"|format(it.line_total) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p style="font-size:18px; font-weight:bold; margin-top:12px;">
+        Grand Total: ₹{{ "%.2f"|format(subtotal) }}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

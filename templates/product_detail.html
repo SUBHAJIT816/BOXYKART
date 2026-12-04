@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ product['name'] }}{% endblock %}
+{% block content %}
+<div class="box">
+  <div class="grid-2">
+    <div style="border:1px solid #cbd5e1; padding:12px; background:#f8fafc; text-align:center;">
+      <img src="{{ product['image_url'] }}" alt="{{ product['name'] }}" style="max-width:100%; max-height:280px; border:1px solid #94a3b8;" />
+    </div>
+    <div>
+      <span class="badge">{{ product['category'] }}</span>
+      <span class="badge">{{ product['brand'] }}</span>
+      <h2 style="margin:8px 0;">{{ product['name'] }}</h2>
+      <p style="font-size:14px;">{{ product['description'] }}</p>
+      <div class="box" style="background:#f8fafc;">
+        <strong>Specifications:</strong>
+        <p style="margin:6px 0 0; font-size:13px;">{{ product['specs'] }}</p>
+      </div>
+      <div style="margin:12px 0;">
+        <strong style="font-size:20px;">₹{{ "%.2f"|format(product['price']) }}</strong>
+        <span style="text-decoration:line-through; color:#64748b;">₹{{ "%.2f"|format(product['mrp']) }}</span>
+        <span class="badge">{{ product['rating'] }} ★</span>
+        <span class="badge">Stock: {{ product['stock'] }}</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <form action="{{ url_for('add_to_cart', pid=product['id']) }}" method="post" style="display:flex; gap:6px;">
+          <input type="number" name="qty" value="1" min="1" max="{{ product['stock'] }}" style="width:70px;" />
+          <button class="btn btn-primary" type="submit">Add to Cart</button>
+        </form>
+        <form action="{{ url_for('toggle_wishlist', pid=product['id']) }}" method="post">
+          <button class="btn btn-warn" type="submit">Save to Wishlist</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="box">
+  <h3>Customer Reviews ({{ reviews|length }})</h3>
+  <form method="post" style="display:flex; flex-direction:column; gap:8px; max-width:520px; margin-bottom:16px;">
+    {% if not user %}
+      <input type="text" name="reviewer_name" placeholder="Apnar naam" />
+    {% endif %}
+    <select name="rating">
+      <option value="5">5 Stars - Excellent</option>
+      <option value="4">4 Stars - Good</option>
+      <option value="3">3 Stars - Average</option>
+      <option value="2">2 Stars - Poor</option>
+      <option value="1">1 Star - Bad</option>
+    </select>
+    <textarea name="comment" rows="3" placeholder="Product somporke apnar review likhun..." required></textarea>
+    <button class="btn btn-primary" style="width:fit-content;" type="submit">Submit Review</button>
+  </form>
+
+  {% for r in reviews %}
+    <div class="box" style="background:#f8fafc;">
+      <strong>{{ r['user_name'] }}</strong> <span class="badge">{{ r['rating'] }} ★</span>
+      <span style="font-size:11px; color:#64748b; float:right;">{{ r['created_at'] }}</span>
+      <p style="margin:6px 0 0; font-size:13px;">{{ r['comment'] }}</p>
+    </div>
+  {% else %}
+    <p style="font-size:13px;">Ekhono kono review nei.</p>
+  {% endfor %}
+</div>
+{% endblock %}

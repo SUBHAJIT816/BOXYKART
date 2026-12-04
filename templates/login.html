@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="box" style="max-width:440px; margin:20px auto;">
+  <h2>Login with Email OTP</h2>
+
+  {% if not otp_sent %}
+    <form method="post" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="hidden" name="step" value="send_otp" />
+      <label style="font-size:12px; font-weight:bold;">Email Address</label>
+      <input type="email" name="email" value="{{ email or '' }}" placeholder="Enter registered email" required />
+      <button class="btn btn-primary" type="submit">Send Login OTP</button>
+    </form>
+  {% else %}
+    <div class="box" style="background:#f8fafc;">
+      <div><strong>Email:</strong> {{ email }}</div>
+      <div style="font-size:12px; color:#334155; margin-top:4px;">
+        Enter the 6-digit OTP sent to your email to sign in.
+      </div>
+    </div>
+
+    <form method="post" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="hidden" name="step" value="verify_otp" />
+      <label style="font-size:12px; font-weight:bold;">Enter 6-Digit OTP</label>
+      <input type="text" name="otp" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit OTP" required />
+      <button class="btn btn-primary" type="submit">Verify OTP &amp; Login</button>
+    </form>
+
+    <form method="post" style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+      <input type="hidden" name="step" value="send_otp" />
+      <input type="hidden" name="email" value="{{ email }}" />
+      <button class="btn" type="submit">Resend OTP</button>
+      <a class="btn" href="{{ url_for('login') }}">Change Email</a>
+    </form>
+  {% endif %}
+
+  <p style="font-size:13px; margin-top:12px;">
+    New user? <a href="{{ url_for('register') }}">Create an account</a>
+  </p>
+</div>
+{% endblock %}

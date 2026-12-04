@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<div class="box">
+  <h2>Order History &amp; Tracking</h2>
+
+  {% if order_details %}
+    {% for entry in order_details %}
+      {% set o = entry['order'] %}
+      <div class="box" style="background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+          <div>
+            <strong>Order ID: {{ o['order_code'] }}</strong>
+            <span class="badge">{{ o['created_at'] }}</span>
+            <span class="badge">{{ o['payment_method'] }}</span>
+          </div>
+          <div>
+            <strong style="margin-right:8px;">Total: ₹{{ "%.2f"|format(o['total_amount']) }}</strong>
+            <a class="btn" href="{{ url_for('invoice_view', order_id=o['id']) }}">View Invoice</a>
+            <a class="btn btn-primary" href="{{ url_for('invoice_pdf', order_id=o['id']) }}">Download PDF</a>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin:10px 0;">
+          {% for st in ["Ordered", "Shipped", "Out for Delivery", "Delivered"] %}
+            {% if o['status'] == st %}
+              <span class="badge" style="background:#0f4c81; color:#ffffff; border-color:#092c4c;">
+                {{ st }}
+              </span>
+            {% else %}
+              <span class="badge">
+                {{ st }}
+              </span>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <p style="font-size:12px; margin:4px 0 8px;">
+          <strong>Delivery Address:</strong> {{ o['delivery_address'] }}
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in entry['items'] %}
+              <tr>
+                <td>{{ it['product_name'] }}</td>
+                <td>{{ it['quantity'] }}</td>
+                <td>₹{{ "%.2f"|format(it['price']) }}</td>
+                <td>₹{{ "%.2f"|format(it['price'] * it['quantity']) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>Ekhono kono order kora hoyni. <a href="{{ url_for('index') }}">Shopping shuru korun</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

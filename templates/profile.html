@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="box" style="max-width:520px; margin:20px auto;">
+  <h2>Profile & Delivery Address</h2>
+  <form method="post" style="display:flex; flex-direction:column; gap:10px;">
+    <label style="font-size:12px; font-weight:bold;">Name</label>
+    <input type="text" name="name" value="{{ user['name'] }}" required />
+    <label style="font-size:12px; font-weight:bold;">Email (Read-only)</label>
+    <input type="email" value="{{ user['email'] }}" readonly />
+    <label style="font-size:12px; font-weight:bold;">Phone</label>
+    <input type="text" name="phone" value="{{ user['phone'] }}" />
+    <label style="font-size:12px; font-weight:bold;">Address</label>
+    <textarea name="address" rows="3">{{ user['address'] }}</textarea>
+    <button class="btn btn-primary" type="submit">Save Profile</button>
+  </form>
+</div>
+{% endblock %}

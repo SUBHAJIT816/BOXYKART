@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="box" style="max-width:500px; margin:20px auto;">
+  <h2>Create Account</h2>
+
+  {% if not otp_sent %}
+    <form method="post" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="hidden" name="step" value="send_otp" />
+
+      <label style="font-size:12px; font-weight:bold;">Full Name</label>
+      <input type="text" name="name" value="{{ form_data.get('name', '') }}" placeholder="Full Name" required />
+
+      <label style="font-size:12px; font-weight:bold;">Mobile Number (Cannot be changed later)</label>
+      <input type="tel" name="phone" value="{{ form_data.get('phone', '') }}" placeholder="e.g. 9876543210" required />
+
+      <label style="font-size:12px; font-weight:bold;">Email Address (OTP Verification &amp; Cannot be changed later)</label>
+      <input type="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="Email address" required />
+
+      <label style="font-size:12px; font-weight:bold;">Address</label>
+      <textarea name="address" rows="2" placeholder="House / Street / Village / City" required>{{ form_data.get('address', '') }}</textarea>
+
+      <label style="font-size:12px; font-weight:bold;">Landmark</label>
+      <input type="text" name="landmark" value="{{ form_data.get('landmark', '') }}" placeholder="Nearby Landmark" />
+
+      <label style="font-size:12px; font-weight:bold;">Pin Code</label>
+      <input type="text" name="pincode" maxlength="6" pattern="[0-9]{6}" value="{{ form_data.get('pincode', '') }}" placeholder="6-digit Pin Code" required />
+
+      <button class="btn btn-primary" type="submit">Send Email OTP</button>
+    </form>
+  {% else %}
+    <div class="box" style="background:#f8fafc;">
+      <div><strong>Name:</strong> {{ form_data.get('name', '') }}</div>
+      <div><strong>Mobile:</strong> {{ form_data.get('phone', '') }}</div>
+      <div><strong>Email:</strong> {{ form_data.get('email', '') }}</div>
+      <div><strong>Address:</strong> {{ form_data.get('address', '') }}</div>
+      <div><strong>Landmark:</strong> {{ form_data.get('landmark', '') or '-' }}</div>
+      <div><strong>Pin Code:</strong> {{ form_data.get('pincode', '') }}</div>
+      <div style="font-size:12px; color:#334155; margin-top:6px;">
+        Enter the 6-digit OTP sent to your email to verify and create your account.
+      </div>
+    </div>
+
+    <form method="post" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="hidden" name="step" value="verify_otp" />
+
+      <label style="font-size:12px; font-weight:bold;">Enter 6-Digit Email OTP</label>
+      <input type="text" name="otp" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit OTP" required />
+
+      <button class="btn btn-primary" type="submit">Verify OTP &amp; Create Account</button>
+    </form>
+
+    <form method="post" style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+      <input type="hidden" name="step" value="send_otp" />
+      <input type="hidden" name="name" value="{{ form_data.get('name', '') }}" />
+      <input type="hidden" name="phone" value="{{ form_data.get('phone', '') }}" />
+      <input type="hidden" name="email" value="{{ form_data.get('email', '') }}" />
+      <input type="hidden" name="address" value="{{ form_data.get('address', '') }}" />
+      <input type="hidden" name="landmark" value="{{ form_data.get('landmark', '') }}" />
+      <input type="hidden" name="pincode" value="{{ form_data.get('pincode', '') }}" />
+      <button class="btn" type="submit">Resend OTP</button>
+      <a class="btn" href="{{ url_for('register') }}">Change Details</a>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
